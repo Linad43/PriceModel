@@ -29,6 +29,7 @@ data/*.csv
 # Database
 database/*.db
 database/*.sqlite3
+database/*.db.bak
 
 # Trained models
 models/*.pkl
