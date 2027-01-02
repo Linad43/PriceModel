@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from src.database import Database
-from src.data_importer import DataImporter
+from src.database.database import Database
+from src.services.data_importer import DataImporter
 
 
 def test_import_data(
@@ -134,9 +134,7 @@ def test_import_rollback(
     csv_file: Path,
 ) -> None:
     csv_file.write_text(
-        "price,count,add_cost,company,product\n"
-        "100,10,20,Amazon,ThinkPad\n"
-        "-200,20,30,Apple,MacBook\n",
+        "price,count,add_cost,company,product\n" "100,10,20,Amazon,ThinkPad\n" "-200,20,30,Apple,MacBook\n",
         encoding="utf-8",
     )
 

@@ -1,13 +1,13 @@
 from pathlib import Path
 
-import pytest
 import pandas as pd
+import pytest
 
-from src.model_manager import ModelManager
-from src.data_importer import DataImporter
-from src.data_repository import DataRepository
-from src.database import Database
-from src.console_interface import ConsoleInterface
+from src.database.data_repository import DataRepository
+from src.database.database import Database
+from src.interfaces.console_interface import ConsoleInterface
+from src.services.data_importer import DataImporter
+from src.services.model_manager import ModelManager
 
 
 @pytest.fixture
@@ -25,10 +25,7 @@ def csv_file(tmp_path: Path) -> Path:
     file_path = tmp_path / "test_data.csv"
 
     file_path.write_text(
-        "price,count,add_cost,company,product\n"
-        "75627,773,3260,Amazon,ThinkPad\n"
-        "31518,707,1134,Apple,PlayStation\n"
-        "78779,68,4813,Amazon,ThinkPad\n",
+        "price,count,add_cost,company,product\n" "75627,773,3260,Amazon,ThinkPad\n" "31518,707,1134,Apple,PlayStation\n" "78779,68,4813,Amazon,ThinkPad\n",
         encoding="utf-8",
     )
 
@@ -66,6 +63,7 @@ def price_data() -> pd.DataFrame:
             "add_cost": [20, 40, 60, 80, 100, 120],
         }
     )
+
 
 @pytest.fixture
 def model_repository(

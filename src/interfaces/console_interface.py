@@ -1,20 +1,21 @@
 import os
-
-from src.data_repository import DataRepository
-from src.model_manager import ModelManager
 from pathlib import Path
 from time import perf_counter
+from typing import cast
 
 from src.config import CSV_PATH
-from src.data_importer import DataImporter
+from src.database.data_repository import DataRepository
+from src.services.data_importer import DataImporter
+from src.services.model_manager import ModelManager
+
 
 class ConsoleInterface:
     """Консольный интерфейс приложения."""
 
     def __init__(
-            self,
-            repository: DataRepository,
-            model_manager: ModelManager,
+        self,
+        repository: DataRepository,
+        model_manager: ModelManager,
     ) -> None:
         self.repository = repository
         self.model_manager = model_manager
@@ -38,10 +39,10 @@ class ConsoleInterface:
         print()
 
     def show_menu(
-            self,
-            title: str,
-            options: dict,
-            exit_label: str = "Назад",
+        self,
+        title: str,
+        options: dict,
+        exit_label: str = "Назад",
     ) -> None:
         """Отображает меню и обрабатывает выбор."""
 
@@ -115,33 +116,6 @@ class ConsoleInterface:
             options,
         )
 
-    def analytics_menu(self) -> None:
-        """Меню аналитики рынка."""
-
-        options = {
-            "1": (
-                "Статистика цен товара",
-                self.placeholder,
-            ),
-            "2": (
-                "Сравнение с конкурентами",
-                self.placeholder,
-            ),
-            "3": (
-                "Список компаний",
-                self.placeholder,
-            ),
-            "4": (
-                "Список товаров",
-                self.placeholder,
-            ),
-        }
-
-        self.show_menu(
-            "Аналитика рынка",
-            options,
-        )
-
     def data_menu(self) -> None:
         """Меню управления данными."""
 
@@ -185,9 +159,9 @@ class ConsoleInterface:
         )
 
     def select_item(
-            self,
-            title: str,
-            items: list[str],
+        self,
+        title: str,
+        items: list[str],
     ) -> str | None:
         """Предоставляет выбор элемента из списка."""
 
@@ -241,8 +215,8 @@ class ConsoleInterface:
 
     @staticmethod
     def input_integer(
-            prompt: str,
-            minimum: int = 0,
+        prompt: str,
+        minimum: int = 0,
     ) -> int | None:
         """Запрашивает целое число у пользователя."""
 
@@ -259,28 +233,23 @@ class ConsoleInterface:
                 continue
 
             if number < minimum:
-                print(
-                    f"Число должно быть не меньше {minimum}."
-                )
+                print(f"Число должно быть не меньше {minimum}.")
                 continue
 
             return number
 
     @staticmethod
     def format_number(
-            value: int | float | None,
-            decimals: int = 2,
+        value: int | float | None,
+        decimals: int = 2,
     ) -> str:
         """Форматирует число для отображения."""
 
         if value is None:
             return "Нет данных"
 
-        return (
-            f"{value:,.{decimals}f}"
-            .replace(",", " ")
-            .replace(".", ",")
-        )
+        return f"{value:,.{decimals}f}".replace(",", " ").replace(".", ",")
+
     def calculate_price(self) -> None:
         """Запрашивает параметры и прогнозирует цену."""
 
@@ -355,16 +324,12 @@ class ConsoleInterface:
 
         print(
             "Историческая цена:",
-            self.format_number(
-                statistics["historical_price"]
-            ),
+            self.format_number(statistics["historical_price"]),
         )
 
         print(
             "Средняя цена конкурентов:",
-            self.format_number(
-                statistics["competitor_price"]
-            ),
+            self.format_number(statistics["competitor_price"]),
         )
 
         difference = statistics["price_difference_percent"]
@@ -489,6 +454,7 @@ class ConsoleInterface:
             print("\nСредние цены совпадают.")
 
         self.pause()
+
     def show_competitors(self) -> None:
         """Отображает сравнительную таблицу конкурентов."""
 
@@ -530,35 +496,27 @@ class ConsoleInterface:
 
         print("\n" + "-" * 85)
 
-        print(
-            f"{'Компания':<15}"
-            f"{'Средняя цена':>18}"
-            f"{'Мин. цена':>16}"
-            f"{'Макс. цена':>16}"
-            f"{'Записей':>12}"
-        )
+        print(f"{'Компания':<15}" f"{'Средняя цена':>18}" f"{'Мин. цена':>16}" f"{'Макс. цена':>16}" f"{'Записей':>12}")
 
         print("-" * 85)
 
         for row in competitors.itertuples(index=False):
-            average = self.format_number(row.average_price)
-            minimum = self.format_number(row.min_price)
-            maximum = self.format_number(row.max_price)
-            records = self.format_number(row.records_count, 0)
+            average = self.format_number(cast(float, row.average_price))
 
-            print(
-                f"{row.company:<15}"
-                f"{average:>18}"
-                f"{minimum:>16}"
-                f"{maximum:>16}"
-                f"{records:>12}"
-            )
+            minimum = self.format_number(cast(int, row.min_price))
+
+            maximum = self.format_number(cast(int, row.max_price))
+
+            records = self.format_number(cast(int, row.records_count), 0)
+
+            print(f"{row.company:<15}" f"{average:>18}" f"{minimum:>16}" f"{maximum:>16}" f"{records:>12}")
 
         print("-" * 85)
 
         print(f"\nКоличество конкурентов: {len(competitors)}")
 
         self.pause()
+
     def show_items(
         self,
         title: str,
@@ -578,6 +536,7 @@ class ConsoleInterface:
         print(f"\nВсего: {len(items)}")
 
         self.pause()
+
     def show_companies(self) -> None:
         """Отображает список компаний."""
 
@@ -593,6 +552,7 @@ class ConsoleInterface:
             "Список товаров",
             self.repository.get_products(),
         )
+
     def analytics_menu(self) -> None:
         """Меню аналитики рынка."""
 
@@ -619,11 +579,9 @@ class ConsoleInterface:
             "Аналитика рынка",
             options,
         )
-    def import_csv(self) -> None:
-        """Импортирует данные из CSV-файла."""
 
-        self.clear_screen()
-        self.show_header("Импорт CSV-файла")
+    def _select_csv_path(self) -> Path | None:
+        """Получает и проверяет путь к CSV-файлу."""
 
         print("Введите путь к CSV-файлу.")
         print("Enter — использовать стандартный файл.")
@@ -633,23 +591,49 @@ class ConsoleInterface:
         value = input("\nПуть: ").strip()
 
         if value == "0":
-            return
+            return None
 
         if value:
-            file_path = Path(
-                value.strip("\"'")
-            ).expanduser()
+            file_path = Path(value.strip("\"'")).expanduser()
         else:
             file_path = CSV_PATH
 
         if not file_path.is_file():
             print("\nФайл не найден.")
             self.pause()
-            return
+            return None
 
         if file_path.suffix.lower() != ".csv":
             print("\nНеобходимо выбрать CSV-файл.")
             self.pause()
+            return None
+
+        return file_path
+
+    def _update_model_after_import(self) -> None:
+        """Проверяет актуальность модели после импорта данных."""
+
+        print("\nПроверка актуальности модели...")
+
+        try:
+            if self.model_manager.ensure_model():
+                print("Модель успешно обновлена.")
+            else:
+                print("Модель уже актуальна.")
+
+        except Exception as error:
+            print(f"\nОшибка обучения модели: {error}")
+            print("Импортированные данные сохранены в базе.")
+
+    def import_csv(self) -> None:
+        """Импортирует данные из CSV-файла."""
+
+        self.clear_screen()
+        self.show_header("Импорт CSV-файла")
+
+        file_path = self._select_csv_path()
+
+        if file_path is None:
             return
 
         print("\nВыполняется импорт...")
@@ -683,19 +667,85 @@ class ConsoleInterface:
         else:
             print("\nОбнаружены новые данные.")
 
-        print("\nПроверка актуальности модели...")
-
-        try:
-            if self.model_manager.ensure_model():
-                print("Модель успешно обновлена.")
-            else:
-                print("Модель уже актуальна.")
-
-        except Exception as error:
-            print(f"\nОшибка обучения модели: {error}")
-            print("Импортированные данные сохранены в базе.")
+        self._update_model_after_import()
 
         self.pause()
+
+    # def import_csv(self) -> None:
+    #     """Импортирует данные из CSV-файла."""
+    #
+    #     self.clear_screen()
+    #     self.show_header("Импорт CSV-файла")
+    #
+    #     print("Введите путь к CSV-файлу.")
+    #     print("Enter — использовать стандартный файл.")
+    #     print("0 — отмена.")
+    #     print(f"\nСтандартный файл: {CSV_PATH}")
+    #
+    #     value = input("\nПуть: ").strip()
+    #
+    #     if value == "0":
+    #         return
+    #
+    #     if value:
+    #         file_path = Path(value.strip("\"'")).expanduser()
+    #     else:
+    #         file_path = CSV_PATH
+    #
+    #     if not file_path.is_file():
+    #         print("\nФайл не найден.")
+    #         self.pause()
+    #         return
+    #
+    #     if file_path.suffix.lower() != ".csv":
+    #         print("\nНеобходимо выбрать CSV-файл.")
+    #         self.pause()
+    #         return
+    #
+    #     print("\nВыполняется импорт...")
+    #
+    #     start = perf_counter()
+    #
+    #     try:
+    #         importer = DataImporter(
+    #             self.repository.database,
+    #             file_path,
+    #         )
+    #
+    #         imported = importer.import_data()
+    #
+    #     except Exception as error:
+    #         print(f"\nОшибка импорта: {error}")
+    #         self.pause()
+    #         return
+    #
+    #     elapsed = perf_counter() - start
+    #
+    #     print(
+    #         "\nДобавлено записей:",
+    #         self.format_number(imported, 0),
+    #     )
+    #
+    #     print(f"Время импорта: {elapsed:.2f} сек.")
+    #
+    #     if imported == 0:
+    #         print("\nФайл уже импортирован или не содержит записей.")
+    #     else:
+    #         print("\nОбнаружены новые данные.")
+    #
+    #     print("\nПроверка актуальности модели...")
+    #
+    #     try:
+    #         if self.model_manager.ensure_model():
+    #             print("Модель успешно обновлена.")
+    #         else:
+    #             print("Модель уже актуальна.")
+    #
+    #     except Exception as error:
+    #         print(f"\nОшибка обучения модели: {error}")
+    #         print("Импортированные данные сохранены в базе.")
+    #
+    #     self.pause()
 
     def show_database_info(self) -> None:
         """Отображает информацию о базе данных."""
@@ -715,7 +765,7 @@ class ConsoleInterface:
 
         if database.db_path.exists():
             size = database.db_path.stat().st_size
-            size_mb = size / (1024 ** 2)
+            size_mb = size / (1024**2)
 
             print(
                 "Размер базы данных:",
@@ -746,11 +796,12 @@ class ConsoleInterface:
                 print(f"   Дата: {row.imported_at} UTC")
                 print(
                     "   Записей:",
-                    self.format_number(row.rows_count, 0),
+                    self.format_number(cast(int, row.rows_count), 0),
                 )
                 print()
 
         self.pause()
+
     def retrain_model(self) -> None:
         """Выполняет принудительное переобучение."""
 
@@ -809,6 +860,7 @@ class ConsoleInterface:
         self.print_metrics(metrics)
 
         self.pause()
+
     def show_model_status(self) -> None:
         """Отображает текущее состояние модели."""
 
@@ -881,6 +933,7 @@ class ConsoleInterface:
             print("\nМодель готова к прогнозированию.")
 
         self.pause()
+
     def print_metrics(self, metrics: dict) -> None:
         """Отображает сравнительную таблицу метрик."""
 
@@ -893,11 +946,7 @@ class ConsoleInterface:
 
         print("-" * 55)
 
-        print(
-            f"{'Метрика':<10}"
-            f"{'Linear Regression':>23}"
-            f"{'Baseline':>22}"
-        )
+        print(f"{'Метрика':<10}" f"{'Linear Regression':>23}" f"{'Baseline':>22}")
 
         print("-" * 55)
 
@@ -912,13 +961,10 @@ class ConsoleInterface:
                 6,
             )
 
-            print(
-                f"{name.upper():<10}"
-                f"{linear_value:>23}"
-                f"{baseline_value:>22}"
-            )
+            print(f"{name.upper():<10}" f"{linear_value:>23}" f"{baseline_value:>22}")
 
         print("-" * 55)
+
     def show_model_metrics(self) -> None:
         """Отображает метрики качества модели."""
 
@@ -953,9 +999,6 @@ class ConsoleInterface:
         print("Для R2 большее значение лучше.")
 
         if not info["is_current"]:
-            print(
-                "\nВнимание: метрики относятся "
-                "к предыдущей версии данных."
-            )
+            print("\nВнимание: метрики относятся " "к предыдущей версии данных.")
 
         self.pause()

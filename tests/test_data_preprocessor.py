@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.data_preprocessor import DataPreprocessor
+from src.ml.data_preprocessor import DataPreprocessor
 
 
 def test_fit(price_data: pd.DataFrame) -> None:
@@ -68,9 +68,7 @@ def test_price_difference_percent(
 
     amazon = result[result["company"] == "Amazon"]
 
-    assert amazon["price_difference_percent"].tolist() == (
-        pytest.approx([-66.6666667, -66.6666667])
-    )
+    assert amazon["price_difference_percent"].tolist() == (pytest.approx([-66.6666667, -66.6666667]))
 
 
 def test_training_excludes_own_price(

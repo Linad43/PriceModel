@@ -34,17 +34,9 @@ class DataPreprocessor:
         self.global_sum = float(data["price"].sum())
         self.global_count = len(data)
 
-        self.company_stats = (
-            data.groupby(["company", "product"])["price"]
-            .agg(company_sum="sum", company_count="count")
-            .reset_index()
-        )
+        self.company_stats = data.groupby(["company", "product"])["price"].agg(company_sum="sum", company_count="count").reset_index()
 
-        self.product_stats = (
-            data.groupby("product")["price"]
-            .agg(product_sum="sum", product_count="count")
-            .reset_index()
-        )
+        self.product_stats = data.groupby("product")["price"].agg(product_sum="sum", product_count="count").reset_index()
 
     def transform(
         self,
@@ -81,9 +73,7 @@ class DataPreprocessor:
 
         competitor_count = result["product_count"] - result["company_count"]
 
-        result["competitor_price"] = competitor_sum / competitor_count.replace(
-            0, float("nan")
-        )
+        result["competitor_price"] = competitor_sum / competitor_count.replace(0, float("nan"))
 
         # Расчёт исторической цены компании.
         historical_sum = result["company_sum"]
@@ -93,32 +83,24 @@ class DataPreprocessor:
             historical_sum = historical_sum - result["price"]
             historical_count = historical_count - 1
 
-        result["historical_price"] = historical_sum / historical_count.replace(
-            0, float("nan")
-        )
+        result["historical_price"] = historical_sum / historical_count.replace(0, float("nan"))
 
         # Резервная цена при отсутствии статистики.
-        fallback_price = self.global_mean
+        fallback_price: float | pd.Series = self.global_mean
 
         if training:
             if self.global_count <= 1:
                 raise ValueError("Недостаточно данных для обучения.")
 
-            fallback_price = (self.global_sum - result["price"]) / (
-                self.global_count - 1
-            )
+            fallback_price = (self.global_sum - result["price"]) / (self.global_count - 1)
 
         result["competitor_price"] = result["competitor_price"].fillna(fallback_price)
 
-        result["historical_price"] = result["historical_price"].fillna(
-            result["competitor_price"]
-        )
+        result["historical_price"] = result["historical_price"].fillna(result["competitor_price"])
 
         # Расчёт процентной разницы цен.
         result["price_difference_percent"] = (
-            (result["historical_price"] - result["competitor_price"])
-            / result["competitor_price"].replace(0, float("nan"))
-            * 100
+            (result["historical_price"] - result["competitor_price"]) / result["competitor_price"].replace(0, float("nan")) * 100
         ).fillna(0)
 
         return result.drop(columns=columns)

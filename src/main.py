@@ -1,7 +1,7 @@
-from src.console_interface import ConsoleInterface
-from src.database import Database
-from src.data_repository import DataRepository
-from src.model_manager import ModelManager
+from src.database.data_repository import DataRepository
+from src.database.database import Database
+from src.interfaces.console_interface import ConsoleInterface
+from src.services.model_manager import ModelManager
 
 
 def main() -> None:

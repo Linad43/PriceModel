@@ -1,8 +1,9 @@
+import hashlib
 from contextlib import closing
 
 import pandas as pd
-import hashlib
-from src.database import Database
+
+from src.database.database import Database
 
 
 class DataRepository:
@@ -14,18 +15,14 @@ class DataRepository:
     def get_companies(self) -> list[str]:
         """Возвращает список компаний."""
         with closing(self.database.connect()) as connection:
-            rows = connection.execute(
-                "SELECT name FROM companies ORDER BY name"
-            ).fetchall()
+            rows = connection.execute("SELECT name FROM companies ORDER BY name").fetchall()
 
         return [row["name"] for row in rows]
 
     def get_products(self) -> list[str]:
         """Возвращает список товаров."""
         with closing(self.database.connect()) as connection:
-            rows = connection.execute(
-                "SELECT name FROM products ORDER BY name"
-            ).fetchall()
+            rows = connection.execute("SELECT name FROM products ORDER BY name").fetchall()
 
         return [row["name"] for row in rows]
 
@@ -34,12 +31,12 @@ class DataRepository:
         with closing(self.database.connect()) as connection:
             result = connection.execute("SELECT COUNT(*) FROM sales").fetchone()
 
-        return result[0]
+        return int(result[0])
 
     def get_sales_data(
-            self,
-            company: str | None = None,
-            product: str | None = None,
+        self,
+        company: str | None = None,
+        product: str | None = None,
     ) -> pd.DataFrame:
         """Возвращает данные с возможностью фильтрации."""
         query = """
@@ -73,9 +70,9 @@ class DataRepository:
             )
 
     def get_competitor_prices(
-            self,
-            company: str,
-            product: str,
+        self,
+        company: str,
+        product: str,
     ) -> pd.DataFrame:
         """Возвращает статистику цен конкурентов."""
         query = """
@@ -102,9 +99,9 @@ class DataRepository:
             )
 
     def get_price_statistics(
-            self,
-            company: str,
-            product: str,
+        self,
+        company: str,
+        product: str,
     ) -> dict:
         """Возвращает статистику цен выбранного товара."""
         query = """
@@ -183,11 +180,10 @@ class DataRepository:
         revision = hashlib.sha256()
 
         for row in rows:
-            revision.update(
-                row["file_hash"].encode("utf-8")
-            )
+            revision.update(row["file_hash"].encode("utf-8"))
 
         return revision.hexdigest()
+
     def get_import_history(self) -> pd.DataFrame:
         """Возвращает историю импорта CSV-файлов."""
 

@@ -3,9 +3,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from src.database import Database
-from src.data_importer import DataImporter
-from src.data_repository import DataRepository
+from src.database.data_repository import DataRepository
+from src.database.database import Database
+from src.services.data_importer import DataImporter
 
 
 def test_get_companies(
@@ -176,9 +176,7 @@ def test_statistics_zero_competitor_price(
     csv_path = tmp_path / "zero_price.csv"
 
     csv_path.write_text(
-        "price,count,add_cost,company,product\n"
-        "100,10,20,Amazon,ThinkPad\n"
-        "0,10,20,Apple,ThinkPad\n",
+        "price,count,add_cost,company,product\n" "100,10,20,Amazon,ThinkPad\n" "0,10,20,Apple,ThinkPad\n",
         encoding="utf-8",
     )
 

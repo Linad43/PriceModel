@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-
+from numpy.typing import NDArray
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import LinearRegression
@@ -80,17 +80,14 @@ class PricePredictor:
 
         self.is_trained = True
 
-    def predict(
-        self,
-        data: pd.DataFrame,
-    ) -> np.ndarray:
+    def predict(self, data: pd.DataFrame) -> NDArray[np.float64]:
         """Прогнозирует цены товаров."""
         if not self.is_trained:
             raise RuntimeError("Модель ещё не обучена.")
 
         predictions = self.model.predict(data)
 
-        return np.maximum(predictions, 0)
+        return np.asarray(np.maximum(predictions, 0), dtype=np.float64)
 
     @staticmethod
     def _calculate_metrics(

@@ -3,7 +3,7 @@ from contextlib import closing
 
 import pytest
 
-from src.database import Database
+from src.database.database import Database
 
 
 def test_database_created(database: Database) -> None:

@@ -4,10 +4,10 @@ import joblib
 import pytest
 
 from src.config import MODEL_VERSION
-from src.database import Database
-from src.data_importer import DataImporter
-from src.data_repository import DataRepository
-from src.model_manager import ModelManager
+from src.database.data_repository import DataRepository
+from src.database.database import Database
+from src.services.data_importer import DataImporter
+from src.services.model_manager import ModelManager
 
 
 def test_initialization(model_manager: ModelManager) -> None:
@@ -191,8 +191,7 @@ def test_retraining_after_import(
     new_csv = tmp_path / "new_data.csv"
 
     new_csv.write_text(
-        "price,count,add_cost,company,product\n"
-        "8000,700,500,Amazon,ThinkPad\n",
+        "price,count,add_cost,company,product\n" "8000,700,500,Amazon,ThinkPad\n",
         encoding="utf-8",
     )
 

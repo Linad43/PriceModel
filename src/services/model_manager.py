@@ -1,17 +1,18 @@
+import logging
+import pickle
 from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
 import pandas as pd
-import pickle
-import logging
 
 from src.config import MODEL_PATH, MODEL_VERSION
-from src.data_preprocessor import DataPreprocessor
-from src.data_repository import DataRepository
-from src.price_predictor import PricePredictor
+from src.database.data_repository import DataRepository
+from src.ml.data_preprocessor import DataPreprocessor
+from src.ml.price_predictor import PricePredictor
 
 logger = logging.getLogger(__name__)
+
 
 class ModelManager:
     """Управляет обучением и хранением модели."""
@@ -38,16 +39,12 @@ class ModelManager:
         data = self.repository.get_sales_data()
 
         if data.empty:
-            raise ValueError(
-                "В базе данных отсутствуют записи."
-            )
+            raise ValueError("В базе данных отсутствуют записи.")
 
         preprocessor = DataPreprocessor()
         predictor = PricePredictor()
 
-        X_train, X_test, y_train, y_test = (
-            preprocessor.prepare_data(data)
-        )
+        X_train, X_test, y_train, y_test = preprocessor.prepare_data(data)
 
         predictor.train(X_train, y_train)
 
@@ -57,9 +54,7 @@ class ModelManager:
         )
 
         if revision != self.repository.get_data_revision():
-            raise RuntimeError(
-                "Данные изменились во время обучения."
-            )
+            raise RuntimeError("Данные изменились во время обучения.")
 
         self.preprocessor = preprocessor
         self.predictor = predictor
@@ -67,9 +62,7 @@ class ModelManager:
         self.rows_count = len(data)
         self.data_revision = revision
 
-        self.trained_at = datetime.now(
-            timezone.utc
-        ).isoformat()
+        self.trained_at = datetime.now(timezone.utc).isoformat()
 
         self.save()
 
@@ -78,9 +71,7 @@ class ModelManager:
     def save(self) -> None:
         """Сохраняет модель и метаданные."""
         if not self.predictor.is_trained:
-            raise RuntimeError(
-                "Нельзя сохранить необученную модель."
-            )
+            raise RuntimeError("Нельзя сохранить необученную модель.")
 
         self.model_path.parent.mkdir(
             parents=True,
@@ -97,9 +88,7 @@ class ModelManager:
             "data_revision": self.data_revision,
         }
 
-        temporary_path = self.model_path.with_suffix(
-            ".tmp"
-        )
+        temporary_path = self.model_path.with_suffix(".tmp")
 
         try:
             joblib.dump(
@@ -141,15 +130,15 @@ class ModelManager:
                 return False
 
         except (
-                OSError,
-                EOFError,
-                ValueError,
-                TypeError,
-                KeyError,
-                AttributeError,
-                ImportError,
-                IndexError,
-                pickle.UnpicklingError,
+            OSError,
+            EOFError,
+            ValueError,
+            TypeError,
+            KeyError,
+            AttributeError,
+            ImportError,
+            IndexError,
+            pickle.UnpicklingError,
         ) as error:
             logger.warning(
                 "Не удалось загрузить модель: %s",
@@ -177,10 +166,7 @@ class ModelManager:
         if self.rows_count != self.repository.get_sales_count():
             return False
 
-        return (
-            self.data_revision
-            == self.repository.get_data_revision()
-        )
+        return self.data_revision == self.repository.get_data_revision()
 
     def ensure_model(self) -> bool:
         """Загружает модель или выполняет обучение."""
@@ -203,14 +189,10 @@ class ModelManager:
     ) -> float:
         """Прогнозирует цену по входным параметрам."""
         if not company.strip() or not product.strip():
-            raise ValueError(
-                "Компания и товар должны быть указаны."
-            )
+            raise ValueError("Компания и товар должны быть указаны.")
 
         if count < 0 or add_cost < 0:
-            raise ValueError(
-                "Числовые параметры не могут быть отрицательными."
-            )
+            raise ValueError("Числовые параметры не могут быть отрицательными.")
 
         self.ensure_model()
 
@@ -225,9 +207,7 @@ class ModelManager:
 
         features = self.preprocessor.transform(data)
 
-        features = features[
-            self.preprocessor.FEATURES
-        ]
+        features = features[self.preprocessor.FEATURES]
 
         prediction = self.predictor.predict(features)
 

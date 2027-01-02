@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.price_predictor import PricePredictor
+from src.ml.price_predictor import PricePredictor
 
 
 @pytest.fixture

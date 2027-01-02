@@ -1,7 +1,7 @@
 import pytest
 
-from src.console_interface import ConsoleInterface
-from src.data_repository import DataRepository
+from src.database.data_repository import DataRepository
+from src.interfaces.console_interface import ConsoleInterface
 
 
 def mock_input(monkeypatch, values):
@@ -13,6 +13,8 @@ def mock_input(monkeypatch, values):
         "builtins.input",
         lambda prompt="": next(answers),
     )
+
+
 @pytest.mark.parametrize(
     "value, decimals, expected",
     [
@@ -24,10 +26,7 @@ def mock_input(monkeypatch, values):
     ],
 )
 def test_format_number(value, decimals, expected):
-    assert (
-        ConsoleInterface.format_number(value, decimals)
-        == expected
-    )
+    assert ConsoleInterface.format_number(value, decimals) == expected
 
 
 def test_show_header(console_interface, capsys):
@@ -73,6 +72,7 @@ def test_input_integer_invalid(monkeypatch, capsys):
     assert result == 100
     assert "Необходимо ввести целое число" in output
     assert "Число должно быть не меньше" in output
+
 
 def test_select_item(console_interface, monkeypatch):
     mock_input(monkeypatch, ["2"])
@@ -146,6 +146,8 @@ def test_select_product(console_interface, monkeypatch):
     mock_input(monkeypatch, ["1"])
 
     assert console_interface.select_product() == "ThinkPad"
+
+
 def test_main_menu_exit(
     console_interface,
     monkeypatch,
@@ -202,6 +204,7 @@ def test_submenu_navigation(
     assert output.count("Главное меню") == 2
     assert "Программа завершена" in output
 
+
 def test_calculate_price(
     console_interface,
     monkeypatch,
@@ -249,71 +252,6 @@ def test_calculate_price_cancel(
     assert "Прогнозируемая цена:" not in output
     assert not console_interface.model_manager.predictor.is_trained
 
-def test_show_price_statistics(
-    console_interface,
-    monkeypatch,
-    capsys,
-):
-    mock_input(monkeypatch, ["1", "1", ""])
-
-    console_interface.show_price_statistics()
-
-    output = capsys.readouterr().out
-
-    assert "Компания: Amazon" in output
-    assert "Товар: ThinkPad" in output
-    assert "Цены компании" in output
-    assert "Цены конкурентов" in output
-    assert "Общая статистика рынка" in output
-    assert "Разница в процентах" in output
-
-
-def test_show_competitors(
-    console_interface,
-    monkeypatch,
-    capsys,
-):
-    mock_input(monkeypatch, ["1", "1", ""])
-
-    console_interface.show_competitors()
-
-    output = capsys.readouterr().out
-
-    assert "Apple" in output
-    assert "Intel" in output
-    assert "Количество конкурентов: 2" in output
-
-
-def test_show_companies(
-    console_interface,
-    monkeypatch,
-    capsys,
-):
-    mock_input(monkeypatch, [""])
-
-    console_interface.show_companies()
-
-    output = capsys.readouterr().out
-
-    assert "Amazon" in output
-    assert "Apple" in output
-    assert "Intel" in output
-    assert "Всего: 3" in output
-
-
-def test_show_products(
-    console_interface,
-    monkeypatch,
-    capsys,
-):
-    mock_input(monkeypatch, [""])
-
-    console_interface.show_products()
-
-    output = capsys.readouterr().out
-
-    assert "ThinkPad" in output
-    assert "Всего: 1" in output
 
 def test_show_price_statistics(
     console_interface,
@@ -380,6 +318,8 @@ def test_show_products(
 
     assert "ThinkPad" in output
     assert "Всего: 1" in output
+
+
 def test_show_database_info(
     console_interface,
     monkeypatch,
@@ -454,8 +394,7 @@ def test_import_csv_success(
     path = tmp_path / "new_data.csv"
 
     path.write_text(
-        "price,count,add_cost,company,product\n"
-        "1500,50,500,Amazon,ThinkPad\n",
+        "price,count,add_cost,company,product\n" "1500,50,500,Amazon,ThinkPad\n",
         encoding="utf-8",
     )
 
@@ -498,6 +437,8 @@ def test_retrain_model_cancel(
     console_interface.retrain_model()
 
     assert not console_interface.model_manager.predictor.is_trained
+
+
 def test_show_model_status_untrained(
     console_interface,
     monkeypatch,
@@ -575,6 +516,8 @@ def test_print_empty_metrics(
     output = capsys.readouterr().out
 
     assert "Метрики качества отсутствуют" in output
+
+
 def test_get_import_history(repository):
     history = repository.get_import_history()
 
