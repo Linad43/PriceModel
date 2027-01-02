@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 import pandas as pd
 
+from src.model_manager import ModelManager
 from src.data_importer import DataImporter
 from src.data_repository import DataRepository
 from src.database import Database
@@ -63,4 +64,42 @@ def price_data() -> pd.DataFrame:
             "count": [10, 20, 30, 40, 50, 60],
             "add_cost": [20, 40, 60, 80, 100, 120],
         }
+    )
+
+@pytest.fixture
+def model_repository(
+    database: Database,
+    tmp_path: Path,
+) -> DataRepository:
+    """Создаёт набор данных для тестирования модели."""
+    data = pd.DataFrame(
+        {
+            "company": ["Amazon", "Apple", "Intel"] * 20,
+            "product": ["ThinkPad"] * 60,
+            "count": list(range(10, 610, 10)),
+            "add_cost": [500] * 60,
+        }
+    )
+
+    data["price"] = 1000 + data["count"] * 10
+
+    file_path = tmp_path / "model_data.csv"
+
+    data.to_csv(file_path, index=False)
+
+    importer = DataImporter(database, file_path)
+    importer.import_data()
+
+    return DataRepository(database)
+
+
+@pytest.fixture
+def model_manager(
+    model_repository: DataRepository,
+    tmp_path: Path,
+) -> ModelManager:
+    """Создаёт менеджер с временным файлом модели."""
+    return ModelManager(
+        model_repository,
+        tmp_path / "test_model.joblib",
     )
