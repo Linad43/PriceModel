@@ -32,8 +32,7 @@ class DataRepository:
     def get_sales_count(self) -> int:
         """Возвращает общее количество записей."""
         with closing(self.database.connect()) as connection:
-            result = connection.execute(
-                "SELECT COUNT(*) FROM sales").fetchone()
+            result = connection.execute("SELECT COUNT(*) FROM sales").fetchone()
 
         return result[0]
 
@@ -166,7 +165,6 @@ class DataRepository:
             statistics["price_difference"] = difference
 
             if competitor > 0:
-                statistics["price_difference_percent"] = difference / \
-                    competitor * 100
+                statistics["price_difference_percent"] = difference / competitor * 100
 
         return statistics

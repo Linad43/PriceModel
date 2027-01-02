@@ -22,11 +22,9 @@ def test_import_data(
     with closing(database.connect()) as connection:
         sales = connection.execute("SELECT COUNT(*) FROM sales").fetchone()[0]
 
-        companies = connection.execute(
-            "SELECT COUNT(*) FROM companies").fetchone()[0]
+        companies = connection.execute("SELECT COUNT(*) FROM companies").fetchone()[0]
 
-        products = connection.execute(
-            "SELECT COUNT(*) FROM products").fetchone()[0]
+        products = connection.execute("SELECT COUNT(*) FROM products").fetchone()[0]
 
     assert sales == 3
     assert companies == 2
@@ -158,8 +156,7 @@ def test_import_rollback(
             "products",
             "import_history",
         ):
-            count = connection.execute(
-                f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+            count = connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
 
             assert count == 0
 

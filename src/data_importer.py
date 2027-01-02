@@ -87,8 +87,7 @@ class DataImporter:
                     add_cost = int(row["add_cost"])
 
                     if not company or not product:
-                        raise ValueError(
-                            "Название компании или товара пустое.")
+                        raise ValueError("Название компании или товара пустое.")
 
                     if min(price, count, add_cost) < 0:
                         raise ValueError("Обнаружено отрицательное значение.")
