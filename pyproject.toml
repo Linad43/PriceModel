@@ -1,0 +1,39 @@
+[tool.black]
+line-length = 159
+target-version = ["py312"]
+extend-exclude = '''
+/(
+    \.venv
+    | \.venv_old
+    | venv
+    | sandbox
+    | htmlcov
+)/
+'''
+
+
+[tool.isort]
+profile = "black"
+line_length = 159
+py_version = 312
+skip = [
+    ".venv",
+    ".venv_old",
+    "venv",
+    "sandbox",
+    "htmlcov",
+]
+
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+strict_optional = true
+pretty = true
+show_error_codes = true
