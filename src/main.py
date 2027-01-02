@@ -1,29 +1,30 @@
-from time import perf_counter
-
+from src.console_interface import ConsoleInterface
 from src.database import Database
-from src.data_importer import DataImporter
+from src.data_repository import DataRepository
+from src.model_manager import ModelManager
 
 
 def main() -> None:
+    """Точка входа приложения."""
+
     database = Database()
     database.initialize()
 
-    print("База данных успешно инициализирована.")
+    repository = DataRepository(database)
+    model_manager = ModelManager(repository)
+    model_manager.load()
 
-    importer = DataImporter(database)
+    interface = ConsoleInterface(
+        repository,
+        model_manager,
+    )
 
-    start_time = perf_counter()
+    try:
+        interface.run()
 
-    imported_count = importer.import_data()
-
-    elapsed_time = perf_counter() - start_time
-
-    if imported_count == 0:
-        print("Нет новых записей для импорта.")
-    else:
-        print(f"Импортировано записей: {imported_count}")
-
-    print(f"Время импорта: {elapsed_time:.2f} сек.")
+    except (KeyboardInterrupt, EOFError):
+        interface.clear_screen()
+        print("Программа завершена.")
 
 
 if __name__ == "__main__":

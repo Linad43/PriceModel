@@ -188,3 +188,20 @@ class DataRepository:
             )
 
         return revision.hexdigest()
+    def get_import_history(self) -> pd.DataFrame:
+        """Возвращает историю импорта CSV-файлов."""
+
+        query = """
+            SELECT
+                file_name,
+                imported_at,
+                rows_count
+            FROM import_history
+            ORDER BY imported_at DESC, id DESC
+        """
+
+        with closing(self.database.connect()) as connection:
+            return pd.read_sql_query(
+                query,
+                connection,
+            )

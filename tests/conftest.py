@@ -7,6 +7,7 @@ from src.model_manager import ModelManager
 from src.data_importer import DataImporter
 from src.data_repository import DataRepository
 from src.database import Database
+from src.console_interface import ConsoleInterface
 
 
 @pytest.fixture
@@ -103,3 +104,24 @@ def model_manager(
         model_repository,
         tmp_path / "test_model.joblib",
     )
+
+
+@pytest.fixture
+def console_interface(
+    model_manager: ModelManager,
+    monkeypatch: pytest.MonkeyPatch,
+) -> ConsoleInterface:
+    """Создаёт интерфейс для тестирования."""
+
+    interface = ConsoleInterface(
+        model_manager.repository,
+        model_manager,
+    )
+
+    monkeypatch.setattr(
+        interface,
+        "clear_screen",
+        lambda: None,
+    )
+
+    return interface
