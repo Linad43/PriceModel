@@ -1,4 +1,4 @@
-# Virtual environment
+# Virtual environments
 .venv/
 .venv_old/
 venv/
@@ -14,33 +14,33 @@ __pycache__/
 # Environment variables
 .env
 
-# Testing
+# Testing and coverage
 .pytest_cache/
 .coverage
 htmlcov/
-
-# Linters
 .ruff_cache/
 .mypy_cache/
 
 # Source data
 data/*.csv
 
-# Database
+# SQLite databases
 database/*.db
 database/*.sqlite3
-database/*.db.bak
+database/*.db-*
+database/*.sqlite3-*
+database/*.bak
 
 # Trained models
 models/*.pkl
 models/*.joblib
 
+# Temporary research and scripts
+sandbox/
+
 # Logs
 *.log
 
-# OS
+# Operating system
 .DS_Store
 Thumbs.db
-
-# Local experiments
-sandbox/

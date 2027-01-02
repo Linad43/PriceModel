@@ -20,17 +20,13 @@ def test_import_data(
     assert importer.import_data() == 3
 
     with closing(database.connect()) as connection:
-        sales = connection.execute(
-            "SELECT COUNT(*) FROM sales"
-        ).fetchone()[0]
+        sales = connection.execute("SELECT COUNT(*) FROM sales").fetchone()[0]
 
         companies = connection.execute(
-            "SELECT COUNT(*) FROM companies"
-        ).fetchone()[0]
+            "SELECT COUNT(*) FROM companies").fetchone()[0]
 
         products = connection.execute(
-            "SELECT COUNT(*) FROM products"
-        ).fetchone()[0]
+            "SELECT COUNT(*) FROM products").fetchone()[0]
 
     assert sales == 3
     assert companies == 2
@@ -47,9 +43,7 @@ def test_repeated_import(
     assert importer.import_data() == 0
 
     with closing(database.connect()) as connection:
-        count = connection.execute(
-            "SELECT COUNT(*) FROM sales"
-        ).fetchone()[0]
+        count = connection.execute("SELECT COUNT(*) FROM sales").fetchone()[0]
 
     assert count == 3
 
@@ -62,9 +56,7 @@ def test_import_history(
     importer.import_data()
 
     with closing(database.connect()) as connection:
-        row = connection.execute(
-            "SELECT * FROM import_history"
-        ).fetchone()
+        row = connection.execute("SELECT * FROM import_history").fetchone()
 
     assert row["file_name"] == csv_file.name
     assert row["rows_count"] == 3
@@ -114,8 +106,7 @@ def test_negative_values(
     csv_file: Path,
 ) -> None:
     csv_file.write_text(
-        "price,count,add_cost,company,product\n"
-        "-100,10,20,Amazon,ThinkPad\n",
+        "price,count,add_cost,company,product\n" "-100,10,20,Amazon,ThinkPad\n",
         encoding="utf-8",
     )
 
@@ -130,8 +121,7 @@ def test_empty_company(
     csv_file: Path,
 ) -> None:
     csv_file.write_text(
-        "price,count,add_cost,company,product\n"
-        "100,10,20,,ThinkPad\n",
+        "price,count,add_cost,company,product\n" "100,10,20,,ThinkPad\n",
         encoding="utf-8",
     )
 
@@ -169,8 +159,7 @@ def test_import_rollback(
             "import_history",
         ):
             count = connection.execute(
-                f"SELECT COUNT(*) FROM {table}"
-            ).fetchone()[0]
+                f"SELECT COUNT(*) FROM {table}").fetchone()[0]
 
             assert count == 0
 
@@ -185,8 +174,7 @@ def test_import_new_file(
     new_file = csv_file.with_name("new_data.csv")
 
     new_file.write_text(
-        "price,count,add_cost,company,product\n"
-        "500,20,100,Amazon,ThinkPad\n",
+        "price,count,add_cost,company,product\n" "500,20,100,Amazon,ThinkPad\n",
         encoding="utf-8",
     )
 
@@ -194,8 +182,6 @@ def test_import_new_file(
     assert importer.import_data() == 1
 
     with closing(database.connect()) as connection:
-        count = connection.execute(
-            "SELECT COUNT(*) FROM sales"
-        ).fetchone()[0]
+        count = connection.execute("SELECT COUNT(*) FROM sales").fetchone()[0]
 
     assert count == 4

@@ -1,7 +1,10 @@
 from pathlib import Path
 
 import pytest
+import pandas as pd
 
+from src.data_importer import DataImporter
+from src.data_repository import DataRepository
 from src.database import Database
 
 
@@ -28,3 +31,36 @@ def csv_file(tmp_path: Path) -> Path:
     )
 
     return file_path
+
+
+@pytest.fixture
+def repository(
+    database: Database,
+    csv_file: Path,
+) -> DataRepository:
+    """Создаёт репозиторий с тестовыми данными."""
+    importer = DataImporter(database, csv_file)
+    importer.import_data()
+
+    return DataRepository(database)
+
+
+@pytest.fixture
+def price_data() -> pd.DataFrame:
+    """Создаёт данные для проверки расчётов цен."""
+    return pd.DataFrame(
+        {
+            "company": [
+                "Amazon",
+                "Amazon",
+                "Apple",
+                "Apple",
+                "Intel",
+                "Intel",
+            ],
+            "product": ["ThinkPad"] * 6,
+            "price": [100, 200, 300, 400, 500, 600],
+            "count": [10, 20, 30, 40, 50, 60],
+            "add_cost": [20, 40, 60, 80, 100, 120],
+        }
+    )

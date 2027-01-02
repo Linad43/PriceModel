@@ -7,10 +7,7 @@ from src.config import DATABASE_PATH, SCHEMA_PATH
 class Database:
     """Класс для работы с базой данных SQLite."""
 
-    def __init__(
-        self,
-        db_path: Path = DATABASE_PATH
-    ) -> None:
+    def __init__(self, db_path: Path = DATABASE_PATH) -> None:
         self.db_path = db_path
 
     def connect(self) -> sqlite3.Connection:
@@ -23,10 +20,7 @@ class Database:
 
     def initialize(self) -> None:
         """Создаёт таблицы и индексы базы данных."""
-        self.db_path.parent.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
         schema = SCHEMA_PATH.read_text(encoding="utf-8")
         connection = self.connect()

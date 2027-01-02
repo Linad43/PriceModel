@@ -19,10 +19,10 @@ class DataImporter:
     }
 
     def __init__(
-            self,
-            database: Database,
-            csv_path: Path = CSV_PATH,
-            batch_size: int = 10000,
+        self,
+        database: Database,
+        csv_path: Path = CSV_PATH,
+        batch_size: int = 10000,
     ) -> None:
         if batch_size <= 0:
             raise ValueError("Размер пакета должен быть больше нуля.")
@@ -33,23 +33,19 @@ class DataImporter:
 
     @staticmethod
     def _load_companies(
-            connection: sqlite3.Connection,
+        connection: sqlite3.Connection,
     ) -> dict[str, int]:
         """Загружает существующие компании."""
-        rows = connection.execute(
-            "SELECT id, name FROM companies"
-        )
+        rows = connection.execute("SELECT id, name FROM companies")
 
         return {row["name"]: row["id"] for row in rows}
 
     @staticmethod
     def _load_products(
-            connection: sqlite3.Connection,
+        connection: sqlite3.Connection,
     ) -> dict[str, int]:
         """Загружает существующие товары."""
-        rows = connection.execute(
-            "SELECT id, name FROM products"
-        )
+        rows = connection.execute("SELECT id, name FROM products")
 
         return {row["name"]: row["id"] for row in rows}
 
@@ -73,15 +69,13 @@ class DataImporter:
             imported_count = 0
 
             with self.csv_path.open(
-                    mode="r",
-                    encoding="utf-8-sig",
-                    newline="",
+                mode="r",
+                encoding="utf-8-sig",
+                newline="",
             ) as file:
                 reader = csv.DictReader(file)
 
-                if not self.REQUIRED_COLUMNS.issubset(
-                        reader.fieldnames or []
-                ):
+                if not self.REQUIRED_COLUMNS.issubset(reader.fieldnames or []):
                     raise ValueError("Некорректная структура CSV.")
 
                 for row in reader:
@@ -94,13 +88,10 @@ class DataImporter:
 
                     if not company or not product:
                         raise ValueError(
-                            "Название компании или товара пустое."
-                        )
+                            "Название компании или товара пустое.")
 
                     if min(price, count, add_cost) < 0:
-                        raise ValueError(
-                            "Обнаружено отрицательное значение."
-                        )
+                        raise ValueError("Обнаружено отрицательное значение.")
 
                     if company not in companies:
                         cursor = connection.execute(
@@ -164,8 +155,8 @@ class DataImporter:
 
     @staticmethod
     def _insert_batch(
-            connection: sqlite3.Connection,
-            batch: list[tuple[int, int, int, int, int]],
+        connection: sqlite3.Connection,
+        batch: list[tuple[int, int, int, int, int]],
     ) -> None:
         """Добавляет пакет записей в таблицу sales."""
         connection.executemany(
@@ -192,8 +183,8 @@ class DataImporter:
 
     @staticmethod
     def _is_file_imported(
-            connection: sqlite3.Connection,
-            file_hash: str,
+        connection: sqlite3.Connection,
+        file_hash: str,
     ) -> bool:
         """Проверяет наличие файла в истории импорта."""
         result = connection.execute(

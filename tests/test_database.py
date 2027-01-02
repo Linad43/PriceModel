@@ -48,9 +48,7 @@ def test_indexes_created(database: Database) -> None:
 
 def test_foreign_keys_enabled(database: Database) -> None:
     with closing(database.connect()) as connection:
-        result = connection.execute(
-            "PRAGMA foreign_keys"
-        ).fetchone()
+        result = connection.execute("PRAGMA foreign_keys").fetchone()
 
     assert result[0] == 1
 
