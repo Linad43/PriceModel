@@ -1,5 +1,5 @@
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import KFold, train_test_split
 
 
 class DataPreprocessor:
@@ -108,8 +108,7 @@ class DataPreprocessor:
                 self.global_count - 1
             )
 
-        result["competitor_price"] = result["competitor_price"].fillna(
-            fallback_price)
+        result["competitor_price"] = result["competitor_price"].fillna(fallback_price)
 
         result["historical_price"] = result["historical_price"].fillna(
             result["competitor_price"]
@@ -142,18 +141,37 @@ class DataPreprocessor:
             random_state=random_state,
         )
 
-        self.fit(train_data)
+        if len(train_data) < 3:
+            raise ValueError("Недостаточно данных для обучения.")
 
-        train_data = self.transform(
-            train_data,
-            training=True,
+        kfold = KFold(
+            n_splits=3,
+            shuffle=True,
+            random_state=random_state,
         )
 
-        test_data = self.transform(test_data)
+        prepared_parts = []
+
+        for reference_idx, target_idx in kfold.split(train_data):
+            reference_data = train_data.iloc[reference_idx]
+            target_data = train_data.iloc[target_idx]
+
+            self.fit(reference_data)
+
+            prepared_parts.append(self.transform(target_data))
+
+        prepared_train = pd.concat(
+            prepared_parts,
+            ignore_index=True,
+        )
+
+        self.fit(train_data)
+
+        prepared_test = self.transform(test_data)
 
         return (
-            train_data[self.FEATURES],
-            test_data[self.FEATURES],
-            train_data[self.TARGET],
-            test_data[self.TARGET],
+            prepared_train[self.FEATURES],
+            prepared_test[self.FEATURES],
+            prepared_train[self.TARGET],
+            prepared_test[self.TARGET],
         )

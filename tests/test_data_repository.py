@@ -141,8 +141,7 @@ def test_price_statistics(
 
     assert statistics["price_difference"] == -300
 
-    assert statistics["price_difference_percent"] == (
-        pytest.approx(-66.6666667))
+    assert statistics["price_difference_percent"] == (pytest.approx(-66.6666667))
 
 
 def test_statistics_without_competitors(
